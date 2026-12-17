@@ -1,0 +1,60 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostListItem from '../../components/PostListItem.astro';
+import { getAllPostsSorted, type PostEntry } from '../../lib/posts';
+
+const PAGE_SIZE = 5;
+
+export async function getStaticPaths() {
+  const allPosts = await getAllPostsSorted();
+  const totalPages = Math.ceil(allPosts.length / 5);
+  const paths = [];
+  for (let p = 2; p <= totalPages; p++) {
+    paths.push({
+      params: { page: String(p) },
+      props: {
+        currentPage: p,
+        totalPages,
+        totalPosts: allPosts.length,
+        posts: allPosts.slice((p - 1) * 5, p * 5),
+      },
+    });
+  }
+  return paths;
+}
+
+interface Props {
+  currentPage: number;
+  totalPages: number;
+  totalPosts: number;
+  posts: PostEntry[];
+}
+
+const { currentPage, totalPages, totalPosts, posts } = Astro.props;
+const prevHref = currentPage === 2 ? '/' : `/page/${currentPage - 1}/`;
+const nextHref = currentPage < totalPages ? `/page/${currentPage + 1}/` : undefined;
+---
+
+<BaseLayout title={`Aktuelles – Seite ${currentPage}`}>
+  <section aria-labelledby="aktuelles-heading">
+    <div class="ed-grid posts-header">
+      <h1 id="aktuelles-heading" class="rubrik" style="margin: 0;">Aktuelles</h1>
+    </div>
+
+    {posts.map((post) => (
+      <PostListItem post={post} />
+    ))}
+
+    <nav class="ed-grid pagination" aria-label="Seitennavigation">
+      <div class="marginalia">Seite&nbsp;{currentPage} / {totalPages}</div>
+      <div class="pagination-links">
+        <a href={prevHref}>← Neuere Beiträge</a>
+        {nextHref ? (
+          <a href={nextHref}>Ältere Beiträge →</a>
+        ) : (
+          <span class="pagination-disabled" aria-disabled="true">Ältere Beiträge →</span>
+        )}
+      </div>
+    </nav>
+  </section>
+</BaseLayout>

@@ -1,0 +1,26 @@
+---
+import BaseLayout from './BaseLayout.astro';
+
+interface Props {
+  title: string;
+  description?: string;
+  rubrik?: string;
+  metaNote?: string;
+}
+
+const { title, description, rubrik, metaNote } = Astro.props;
+---
+
+<BaseLayout title={title} description={description}>
+  <article class="ed-grid">
+    <aside class="marginalia">
+      {rubrik && <div class="rubrik">{rubrik}</div>}
+      {metaNote && <div style="margin-top: 0.25rem;">{metaNote}</div>}
+    </aside>
+
+    <div class="prose">
+      <h1>{title}</h1>
+      <slot />
+    </div>
+  </article>
+</BaseLayout>

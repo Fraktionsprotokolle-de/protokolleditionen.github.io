@@ -1,0 +1,57 @@
+---
+import { render } from 'astro:content';
+import PostLayout from '../layouts/PostLayout.astro';
+import {
+  getAllPostsSorted,
+  getPostExcerpt,
+  getPostSlug,
+  type PostEntry,
+} from '../lib/posts';
+
+export async function getStaticPaths() {
+  const posts = await getAllPostsSorted();
+
+  return posts.map((post, index) => {
+    // Chronologisch: index 0 ist der neueste Beitrag
+    const nextPost = index > 0 ? posts[index - 1] : undefined;
+    const prevPost = index < posts.length - 1 ? posts[index + 1] : undefined;
+
+    const categories = post.data.categories ?? ['Aktuelles'];
+    const relatedPosts = posts
+      .filter((p) => p.id !== post.id)
+      .map((p) => {
+        const shared = (p.data.categories ?? []).filter((c) => categories.includes(c)).length;
+        return { post: p, shared };
+      })
+      .sort((a, b) => b.shared - a.shared)
+      .slice(0, 3)
+      .map((item) => item.post);
+
+    return {
+      params: { slug: getPostSlug(post) },
+      props: { post, prevPost, nextPost, relatedPosts },
+    };
+  });
+}
+
+interface Props {
+  post: PostEntry;
+  prevPost?: PostEntry;
+  nextPost?: PostEntry;
+  relatedPosts: PostEntry[];
+}
+
+const { post, prevPost, nextPost, relatedPosts } = Astro.props;
+const { Content } = await render(post);
+const description = getPostExcerpt(post, 180);
+---
+
+<PostLayout
+  post={post}
+  description={description}
+  prevPost={prevPost}
+  nextPost={nextPost}
+  relatedPosts={relatedPosts}
+>
+  <Content />
+</PostLayout>

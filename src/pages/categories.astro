@@ -1,0 +1,62 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import {
+  formatShortDateDE,
+  getAllPostsSorted,
+  getPostDate,
+  getPostUrl,
+  slugifyCategory,
+  type PostEntry,
+} from '../lib/posts';
+
+const posts = await getAllPostsSorted();
+const byCategory = new Map<string, PostEntry[]>();
+
+for (const post of posts) {
+  for (const cat of post.data.categories ?? ['Aktuelles']) {
+    const group = byCategory.get(cat) ?? [];
+    group.push(post);
+    byCategory.set(cat, group);
+  }
+}
+
+const categories = Array.from(byCategory.entries()).sort((a, b) =>
+  a[0].localeCompare(b[0], 'de')
+);
+---
+
+<BaseLayout title="Beiträge nach Kategorie" description="Alle Beiträge des Arbeitskreises nach Kategorien geordnet.">
+  <div class="ed-grid" style="margin-bottom: var(--space-6);">
+    <div class="rubrik">Rubriken</div>
+    <div>
+      <h1>Beiträge nach Kategorie</h1>
+      <p class="muted sans-sm" style="margin-bottom: 0;">
+        <a href="/archive/">Zur chronologischen Gesamtübersicht</a>
+      </p>
+    </div>
+  </div>
+
+  {categories.map(([cat, catPosts]) => {
+    const slug = slugifyCategory(cat);
+    return (
+      <section id={slug} class="ed-grid archive-year-group" aria-labelledby={`cat-${slug}`}>
+        <div class="marginalia">
+          <h2 id={`cat-${slug}`} class="rubrik" style="margin: 0; color: var(--color-ink);">
+            {cat}
+          </h2>
+          <div style="margin-top: 0.2rem;">{catPosts.length}&nbsp;{catPosts.length === 1 ? 'Beitrag' : 'Beiträge'}</div>
+        </div>
+        <ul class="archive-list">
+          {catPosts.map((post) => (
+            <li>
+              <time datetime={getPostDate(post).toISOString().slice(0, 10)} class="archive-date">
+                {formatShortDateDE(getPostDate(post))}
+              </time>
+              <a href={getPostUrl(post)} class="title-link">{post.data.title}</a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    );
+  })}
+</BaseLayout>

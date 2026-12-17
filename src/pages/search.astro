@@ -1,0 +1,108 @@
+---
+import PageLayout from '../layouts/PageLayout.astro';
+---
+
+<PageLayout
+  title="Volltextsuche"
+  rubrik="Suche"
+  metaNote="Lokal im Browser, ohne externe Dienste"
+  description="Volltextsuche über alle Beiträge von protokolleditionen.eu."
+>
+  <form class="search-form" role="search" onsubmit="return false;">
+    <label for="search-input" class="search-label">Suchbegriff</label>
+    <input
+      type="search"
+      id="search-input"
+      class="search-input"
+      placeholder="z. B. TEI, Wien, Ministerrat, DOI …"
+      autocomplete="off"
+      autofocus
+    />
+  </form>
+
+  <p id="search-status" class="search-status" aria-live="polite">
+    Geben Sie mindestens zwei Zeichen ein, um alle Beiträge zu durchsuchen.
+  </p>
+
+  <ul id="search-results" class="search-results"></ul>
+
+  <noscript>
+    <p class="muted sans-sm">
+      Für die interaktive Volltextsuche ist JavaScript erforderlich. Alternativ finden Sie alle Einträge im <a href="/archive/">Archiv</a>.
+    </p>
+  </noscript>
+</PageLayout>
+
+<script>
+  interface SearchItem {
+    title: string;
+    url: string;
+    date: string;
+    categories: string[];
+    excerpt: string;
+    content: string;
+  }
+
+  const input = document.getElementById('search-input') as HTMLInputElement | null;
+  const statusEl = document.getElementById('search-status');
+  const resultsEl = document.getElementById('search-results');
+
+  let indexPromise: Promise<SearchItem[]> | null = null;
+
+  function loadIndex(): Promise<SearchItem[]> {
+    if (!indexPromise) {
+      indexPromise = fetch('/search-index.json').then((r) => r.json());
+    }
+    return indexPromise;
+  }
+
+  function escapeHtml(str: string): string {
+    return str
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  async function runSearch(query: string) {
+    if (!statusEl || !resultsEl) return;
+    const trimmed = query.trim();
+    if (trimmed.length < 2) {
+      statusEl.textContent = 'Geben Sie mindestens zwei Zeichen ein, um alle Beiträge zu durchsuchen.';
+      resultsEl.innerHTML = '';
+      return;
+    }
+
+    const items = await loadIndex();
+    const terms = trimmed.toLowerCase().split(/\s+/).filter(Boolean);
+
+    const matches = items.filter((item) => {
+      const haystack = `${item.title} ${item.categories.join(' ')} ${item.content}`.toLowerCase();
+      return terms.every((t) => haystack.includes(t));
+    });
+
+    if (matches.length === 0) {
+      statusEl.textContent = `Keine Treffer für „${trimmed}“.`;
+      resultsEl.innerHTML = '';
+      return;
+    }
+
+    statusEl.textContent = `${matches.length}\u00A0${matches.length === 1 ? 'Treffer' : 'Treffer'} für „${trimmed}“:`;
+    resultsEl.innerHTML = matches
+      .map(
+        (item) => `
+        <li class="search-result-item">
+          <div class="marginalia">${escapeHtml(item.date)} · ${escapeHtml(item.categories.join(', '))}</div>
+          <h2><a href="${escapeHtml(item.url)}" class="title-link">${escapeHtml(item.title)}</a></h2>
+          <p>${escapeHtml(item.excerpt)}</p>
+        </li>`
+      )
+      .join('');
+  }
+
+  if (input) {
+    input.addEventListener('input', () => {
+      void runSearch(input.value);
+    });
+  }
+</script>

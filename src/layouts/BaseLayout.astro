@@ -1,0 +1,119 @@
+---
+import '@fontsource-variable/source-serif-4/wght.css';
+import '@fontsource-variable/source-serif-4/wght-italic.css';
+import '@fontsource/ibm-plex-sans/400.css';
+import '@fontsource/ibm-plex-sans/500.css';
+import '@fontsource/ibm-plex-sans/600.css';
+import '../styles/tokens.css';
+import '../styles/global.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+  canonicalPath?: string;
+}
+
+const {
+  title,
+  description = 'Arbeitskreis Digitale Protokolleditionen – Vernetzung und Austausch über das digitale Edieren von Protokollen und administrativen Textsorten.',
+  canonicalPath,
+} = Astro.props;
+
+const siteTitle = 'protokolleditionen.eu';
+const siteSubtitle = 'Arbeitskreis Digitale Protokolleditionen';
+const fullTitle = title ? `${title} – ${siteTitle}` : `${siteTitle} – ${siteSubtitle}`;
+const pathname = Astro.url.pathname;
+const canonicalUrl = new URL(canonicalPath ?? pathname, Astro.site);
+
+const navItems = [
+  { label: 'Aktuelles', href: '/' },
+  { label: 'Über uns', href: '/ueber-uns/' },
+  { label: 'Archiv', href: '/archive/' },
+  { label: 'Suche', href: '/search/' },
+];
+
+function isCurrent(href: string): boolean {
+  if (href === '/') {
+    return pathname === '/' || pathname.startsWith('/page/');
+  }
+  return pathname === href || pathname === href.slice(0, -1);
+}
+---
+
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="keywords" content="Protokolle, Protokolledition, TEI-Edition, Digitale Edition, Administrative Textsorten, Datenmodellierung, Arbeitskreis, TEI-XML" />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="icon" type="image/png" href="/assets/image/Logo_Protokolleditionen_1a_70x70.png" />
+    <link rel="apple-touch-icon" href="/assets/image/Logo_Protokolleditionen_1a_480x480.png" />
+    <link rel="alternate" type="application/rss+xml" title={`${siteTitle} – ${siteSubtitle}`} href="/feed.xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="de_DE" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+  </head>
+  <body>
+    <a class="skip-link" href="#inhalt">Zum Inhalt springen</a>
+
+    <header class="site-header">
+      <div class="container">
+        <div class="site-header-inner">
+          <a href="/" class="site-brand">
+            <img
+              src="/assets/image/avatar.png"
+              alt="Logo des Arbeitskreises Digitale Protokolleditionen"
+              width="48"
+              height="48"
+              class="site-logo"
+            />
+            <span>
+              <span class="site-title">{siteTitle}</span>
+              <span class="site-subtitle">{siteSubtitle}</span>
+            </span>
+          </a>
+
+          <nav class="site-nav" aria-label="Hauptnavigation">
+            {navItems.map((item) => (
+              <a
+                href={item.href}
+                aria-current={isCurrent(item.href) ? 'page' : undefined}
+              >
+                {item.label}
+              </a>
+            ))}
+          </nav>
+        </div>
+      </div>
+    </header>
+
+    <main id="inhalt">
+      <div class="container">
+        <slot />
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="ed-grid">
+          <div>{siteTitle}</div>
+          <div class="footer-links">
+            <div class="footer-group">
+              <a href="/feed.xml">RSS-Feed</a>
+              <a href="https://github.com/Fraktionsprotokolle-de/protokolleditionen.github.io" rel="noopener">GitHub</a>
+            </div>
+            <div class="footer-group">
+              <a href="/impressum/">Impressum</a>
+              <a href="/datenschutz/">Datenschutz</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

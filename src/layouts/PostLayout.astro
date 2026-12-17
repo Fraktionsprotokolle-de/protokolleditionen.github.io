@@ -1,0 +1,100 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import {
+  formatDateDE,
+  formatShortDateDE,
+  getPostDate,
+  getPostUrl,
+  slugifyCategory,
+  type PostEntry,
+} from '../lib/posts';
+
+interface Props {
+  post: PostEntry;
+  description: string;
+  prevPost?: PostEntry;
+  nextPost?: PostEntry;
+  relatedPosts: PostEntry[];
+}
+
+const { post, description, prevPost, nextPost, relatedPosts } = Astro.props;
+const date = getPostDate(post);
+const isoDate = date.toISOString().slice(0, 10);
+const categories = post.data.categories ?? ['Aktuelles'];
+const fullUrl = new URL(getPostUrl(post), Astro.site).toString();
+const mailtoHref = `mailto:?subject=${encodeURIComponent(post.data.title)}&body=${encodeURIComponent(
+  `${post.data.title}\n${fullUrl}`
+)}`;
+---
+
+<BaseLayout title={post.data.title} description={description}>
+  <article class="ed-grid">
+    <aside class="marginalia post-meta-aside" aria-label="Beitragsinformationen">
+      <div class="post-meta-back">
+        <a href="/">← Alle Beiträge</a>
+      </div>
+
+      <div>
+        <span class="meta-block-label">Veröffentlicht</span>
+        <time datetime={isoDate} class="marginalia-date">{formatDateDE(date)}</time>
+      </div>
+
+      <div>
+        <span class="meta-block-label">{categories.length > 1 ? 'Kategorien' : 'Kategorie'}</span>
+        <div class="meta-category-list">
+          {categories.map((cat) => (
+            <a href={`/categories/#${slugifyCategory(cat)}`}>{cat}</a>
+          ))}
+        </div>
+      </div>
+
+      <div class="post-meta-share">
+        <span class="meta-block-label">Teilen</span>
+        <a href={mailtoHref}>Per E-Mail</a>
+      </div>
+    </aside>
+
+    <div>
+      <h1>{post.data.title}</h1>
+
+      <div class="prose">
+        <slot />
+      </div>
+
+      {(prevPost || nextPost) && (
+        <nav class="post-footer-nav" aria-label="Weitere Beiträge">
+          <div>
+            {prevPost && (
+              <>
+                <span class="meta-block-label">Vorheriger Beitrag</span>
+                <a href={getPostUrl(prevPost)}>← {prevPost.data.title}</a>
+              </>
+            )}
+          </div>
+          <div class="post-footer-nav-next">
+            {nextPost && (
+              <>
+                <span class="meta-block-label">Nächster Beitrag</span>
+                <a href={getPostUrl(nextPost)}>{nextPost.data.title} →</a>
+              </>
+            )}
+          </div>
+        </nav>
+      )}
+
+      {relatedPosts.length > 0 && (
+        <section class="related-section" aria-labelledby="related-heading">
+          <h2 id="related-heading" class="rubrik" style="margin: 0;">Weitere Einträge</h2>
+          <ul class="related-list">
+            {relatedPosts.map((rel) => (
+              <li>
+                <a href={getPostUrl(rel)}>{rel.data.title}</a>
+                <span class="marginalia">{formatShortDateDE(getPostDate(rel))}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </div>
+  </article>
+</BaseLayout>

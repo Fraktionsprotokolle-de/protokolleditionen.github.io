@@ -1,0 +1,37 @@
+---
+import {
+  formatDateDE,
+  getPostDate,
+  getPostExcerptHtml,
+  getPostUrl,
+  type PostEntry,
+} from '../lib/posts';
+
+interface Props {
+  post: PostEntry;
+}
+
+const { post } = Astro.props;
+const date = getPostDate(post);
+const isoDate = date.toISOString().slice(0, 10);
+const url = getPostUrl(post);
+const categories = post.data.categories ?? ['Aktuelles'];
+const excerptHtml = await getPostExcerptHtml(post);
+---
+
+<article class="ed-grid post-item">
+  <div class="marginalia">
+    <time datetime={isoDate} class="marginalia-date">{formatDateDE(date)}</time>
+    <div class="rubrik" style="margin-top: 0.15rem; font-size: 0.875rem;">
+      {categories.join(' · ')}
+    </div>
+  </div>
+
+  <div>
+    <h2>
+      <a href={url} class="title-link">{post.data.title}</a>
+    </h2>
+    <div class="post-excerpt prose" set:html={excerptHtml} />
+    <a href={url} class="read-more">Weiterlesen</a>
+  </div>
+</article>

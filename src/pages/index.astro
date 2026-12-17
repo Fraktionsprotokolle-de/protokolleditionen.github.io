@@ -1,0 +1,44 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PostListItem from '../components/PostListItem.astro';
+import { getAllPostsSorted } from '../lib/posts';
+
+const PAGE_SIZE = 5;
+const allPosts = await getAllPostsSorted();
+const totalPages = Math.ceil(allPosts.length / PAGE_SIZE);
+const pagePosts = allPosts.slice(0, PAGE_SIZE);
+---
+
+<BaseLayout>
+  <section class="ed-grid intro-section" aria-label="Vorstellung des Arbeitskreises">
+    <div class="rubrik">Arbeitskreis</div>
+    <div>
+      <p class="lead">
+        Herzlich willkommen auf der Webseite des <strong>Arbeitskreises Digitale Protokolleditionen</strong>!
+      </p>
+      <p class="muted" style="font-size: 1rem;">
+        Der Arbeitskreis versammelt Interessierte am Austausch über das digitale Edieren von Protokollen und anderen administrativen Textsorten (meist in <a href="https://tei-c.org" rel="noopener">TEI-XML</a>). Weitere Informationen zum Arbeitskreis finden Sie unter <a href="/ueber-uns/">»Über uns«</a>.
+      </p>
+    </div>
+  </section>
+
+  <section class="posts-section" aria-labelledby="aktuelles-heading">
+    <div class="ed-grid posts-header">
+      <h1 id="aktuelles-heading" class="rubrik" style="margin: 0;">Aktuelles</h1>
+    </div>
+
+    {pagePosts.map((post) => (
+      <PostListItem post={post} />
+    ))}
+
+    {totalPages > 1 && (
+      <nav class="ed-grid pagination" aria-label="Seitennavigation">
+        <div class="marginalia">Seite&nbsp;1 / {totalPages}</div>
+        <div class="pagination-links">
+          <span class="pagination-disabled" aria-disabled="true">← Neuere Beiträge</span>
+          <a href="/page/2/">Ältere Beiträge →</a>
+        </div>
+      </nav>
+    )}
+  </section>
+</BaseLayout>

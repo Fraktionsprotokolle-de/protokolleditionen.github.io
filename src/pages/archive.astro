@@ -1,0 +1,52 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import {
+  formatShortDateDE,
+  getAllPostsSorted,
+  getPostDate,
+  getPostUrl,
+  type PostEntry,
+} from '../lib/posts';
+
+const posts = await getAllPostsSorted();
+const byYear = new Map<number, PostEntry[]>();
+
+for (const post of posts) {
+  const year = getPostDate(post).getUTCFullYear();
+  const group = byYear.get(year) ?? [];
+  group.push(post);
+  byYear.set(year, group);
+}
+
+const years = Array.from(byYear.entries()).sort((a, b) => b[0] - a[0]);
+---
+
+<BaseLayout title="Archiv" description="Chronologisches Archiv aller Beiträge von protokolleditionen.eu.">
+  <div class="ed-grid" style="margin-bottom: var(--space-6);">
+    <div class="rubrik">Übersicht</div>
+    <div>
+      <h1>Archiv</h1>
+      <p class="muted sans-sm" style="margin-bottom: 0;">
+        Alle {posts.length}&nbsp;Beiträge nach Jahr geordnet · <a href="/categories/">Nach Kategorien anzeigen</a>
+      </p>
+    </div>
+  </div>
+
+  {years.map(([year, yearPosts]) => (
+    <section class="ed-grid archive-year-group" aria-labelledby={`jahr-${year}`}>
+      <h2 id={`jahr-${year}`} class="marginalia marginalia-date" style="margin: 0; font-size: 1rem;">
+        {year}
+      </h2>
+      <ul class="archive-list">
+        {yearPosts.map((post) => (
+          <li>
+            <time datetime={getPostDate(post).toISOString().slice(0, 10)} class="archive-date">
+              {formatShortDateDE(getPostDate(post))}
+            </time>
+            <a href={getPostUrl(post)} class="title-link">{post.data.title}</a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))}
+</BaseLayout>

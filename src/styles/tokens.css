@@ -1,0 +1,54 @@
+/* ==========================================================================
+   Design-Tokens – protokolleditionen.eu („Editionsband mit Marginalspalte“)
+   Alle Kontraste geprüft gegen WCAG 2.2 AA (Fließtext & Links >= 7:1 AAA,
+   sekundäre Texte >= 5.8:1 AA).
+   ========================================================================== */
+
+:root {
+  /* Farben */
+  --color-paper: #faf8f4;        /* Warmes Werkdruckpapier */
+  --color-paper-subtle: #f2eee6; /* Zarte Abtönung für Code & Fußzeile */
+  --color-ink: #222426;          /* Dunkles Anthrazit statt reinem Schwarz (Kontrast ~14,5:1) */
+  --color-ink-muted: #555a62;    /* Schiefergrau für Marginalien (Kontrast ~6,4:1) */
+  --color-accent: #1b4965;       /* Tiefes Tintenblau für Links & aktive Markierungen (Kontrast ~9,0:1) */
+  --color-accent-hover: #113247; /* Dunkleres Tintenblau für Hover/Fokus */
+  --color-accent-underline: rgba(27, 73, 101, 0.42);
+  --color-rule: #ded8cc;         /* Feine Haarlinie */
+  --color-rule-strong: #b4ac9d;  /* Kräftigere Linie für Titelblatt-Doppellinie */
+
+  /* Schriften (lokal selbst gehostet via @fontsource, kein externes CDN) */
+  --font-serif: "Source Serif 4 Variable", "Source Serif 4", Georgia, "Palatino Linotype", Palatino, serif;
+  --font-sans: "IBM Plex Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace;
+
+  /* Typografie-Skala (harmonisch, orientiert an 18px Fließtext) */
+  --text-xs: 0.8125rem;    /* 13 px – Marginalien, Metadaten, Fußzeile */
+  --text-sm: 0.9375rem;    /* 15 px – Navigation, Bildunterschriften, Weiterlesen */
+  --text-base: 1.125rem;   /* 18 px – Fließtext */
+  --text-lead: 1.25rem;    /* 20 px – Einleitungsabsatz */
+  --text-h3: 1.25rem;      /* 20 px – Unterüberschriften */
+  --text-h2: 1.5rem;       /* 24 px – Beitragstitel in Listen / Abschnitte */
+  --text-h1: clamp(1.75rem, 3vw, 2.05rem); /* 28–33 px – Seitentitel */
+
+  /* Zeilenhöhen */
+  --leading-tight: 1.24;
+  --leading-snug: 1.45;
+  --leading-body: 1.68;
+
+  /* Raster & Lesebreite (ca. 62–68 Zeichen pro Zeile) */
+  --measure: 64ch;
+  --margin-col: 185px;
+  --gutter: 3rem;
+  --container-pad: 1.5rem;
+  --container-max: calc(var(--margin-col) + var(--gutter) + var(--measure) + (2 * var(--container-pad)));
+
+  /* Abstände (Rhythmus auf Basis von 0.25rem / 4px) */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 2.75rem;
+  --space-8: 3.75rem;
+}
